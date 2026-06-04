@@ -1,0 +1,100 @@
+<app-header />
+
+<div class="p-6">
+  <!-- Header -->
+  <div class="mb-6 flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-bold text-gray-800">Artículos</h1>
+    <app-button type="button" (click)="openCreate()">+ Nuevo artículo</app-button>
+  </div>
+
+  <!-- Search -->
+  <div class="mb-4">
+    <input
+      type="text"
+      [(ngModel)]="searchQuery"
+      placeholder="Buscar por SKU, descripción o familia..."
+      class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    />
+  </div>
+
+  <!-- Error -->
+  @if (errorMessage()) {
+    <p class="mb-4 p-3 bg-red-100 text-red-700 rounded">
+      {{ errorMessage() }}
+    </p>
+  }
+
+  <!-- Loading -->
+  @if (loading()) {
+    <app-loading />
+  } @else {
+    <app-card>
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
+          <tr>
+            <th class="px-4 py-3 text-left">SKU</th>
+            <th class="px-4 py-3 text-left">Descripción</th>
+            <th class="px-4 py-3 text-left">Familia</th>
+            <th class="px-4 py-3 text-left">Estado</th>
+            <th class="px-4 py-3 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          @for (article of filteredArticles(); track article.id) {
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="px-4 py-3 font-mono text-gray-400">
+                <button type="button" class="text-left font-mono text-blue-600 hover:text-blue-700 hover:underline" (click)="openDetail(article)">
+                  {{ article.sku }}
+                </button>
+              </td>
+              <td class="px-4 py-3 text-gray-800">
+                <button type="button" class="text-left text-blue-600 hover:text-blue-700 hover:underline" (click)="openDetail(article)">
+                  {{ article.descripcion }}
+                </button>
+              </td>
+              <td class="px-4 py-3 text-gray-600">{{ article.familia }}</td>
+              <td class="px-4 py-3">
+                @if (article.activo) {
+                  <span class="rounded-full bg-green-100 px-2 py-1 text-xs text-green-700">Activo</span>
+                } @else {
+                  <span class="rounded-full bg-red-100 px-2 py-1 text-xs text-red-700">Inactivo</span>
+                }
+              </td>
+              <td class="px-4 py-3 text-right space-x-2">
+                <app-button type="button" variant="secondary" (click)="openEdit(article)">Editar</app-button>
+                <app-button type="button" variant="danger" (click)="openDelete(article)">Eliminar</app-button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="text-center py-10 text-gray-400">
+                No hay artículos registrados
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </app-card>
+  }
+</div>
+
+<!-- Confirm delete -->
+@if (showConfirm()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <app-confirm-dialog
+      title="Eliminar artículo"
+      [message]="'¿Estás seguro de eliminar ' + articleToDelete()?.sku + '?'"
+      (confirm)="onDelete()"
+      (cancel)="showConfirm.set(false)"
+    />
+  </div>
+}
+
+<!-- Open Modal -->
+@if (showModal()) {
+  <app-article-modal
+    [article]="selectedArticle()"
+    (save)="onSave($event)"
+    (close)="showModal.set(false)"
+  />
+}

@@ -1,0 +1,147 @@
+<app-header />
+<div class="p-6 space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <p class="text-sm text-gray-500">Detalle del artículo</p>
+      <h1 class="text-2xl font-bold text-gray-900">
+        @if (article(); as detail) {
+          {{ detail.sku }}
+        } @else {
+          Artículo
+        }
+      </h1>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <app-button type="button" variant="secondary" (click)="backToList()">Volver</app-button>
+      @if (article()) {
+        <app-button type="button" variant="secondary" (click)="openArticleEdit()">Editar artículo</app-button>
+        <app-button type="button" (click)="openOrderCreate()">+ Nuevo pedido</app-button>
+      }
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+      {{ errorMessage() }}
+    </p>
+  }
+
+  @if (loading()) {
+    <app-loading />
+  } @else {
+    @if (article(); as detail) {
+      <app-card>
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div>
+            <p class="text-xs uppercase tracking-wide text-gray-400">SKU</p>
+            <p class="mt-1 text-sm font-medium text-gray-900">{{ detail.sku }}</p>
+          </div>
+
+          <div>
+            <p class="text-xs uppercase tracking-wide text-gray-400">Descripción</p>
+            <p class="mt-1 text-sm font-medium text-gray-900">{{ detail.descripcion }}</p>
+          </div>
+
+          <div>
+            <p class="text-xs uppercase tracking-wide text-gray-400">Familia</p>
+            <p class="mt-1 text-sm font-medium text-gray-900">{{ detail.familia }}</p>
+          </div>
+
+          <div>
+            <p class="text-xs uppercase tracking-wide text-gray-400">Estado</p>
+            @if (detail.activo) {
+              <span class="mt-1 inline-flex rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-700">Activo</span>
+            } @else {
+              <span class="mt-1 inline-flex rounded-full bg-red-100 px-2 py-1 text-xs font-medium text-red-700">Inactivo</span>
+            }
+          </div>
+        </div>
+      </app-card>
+
+      <app-card>
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-semibold text-gray-900">Pedidos asociados</h2>
+            <p class="text-sm text-gray-500">{{ detail.pedidosDistribucion.length }} pedidos registrados</p>
+          </div>
+
+        </div>
+
+        <div class="overflow-hidden rounded-xl border border-gray-200">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+              <tr>
+                <th class="px-4 py-3 text-left">Tienda código</th>
+                <th class="px-4 py-3 text-left">Tienda nombre</th>
+                <th class="px-4 py-3 text-left">Fecha distribución</th>
+                <th class="px-4 py-3 text-left">Piezas</th>
+                <th class="px-4 py-3 text-left">Estatus</th>
+                <th class="px-4 py-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 bg-white">
+              @for (pedido of detail.pedidosDistribucion; track pedido.id) {
+                <tr class="hover:bg-gray-50">
+                  <td class="px-4 py-3 text-gray-700">{{ pedido.tiendaCodigo ?? '-' }}</td>
+                  <td class="px-4 py-3 text-gray-700">{{ pedido.tiendaNombre ?? '-' }}</td>
+                  <td class="px-4 py-3 text-gray-700">{{ formatDate(pedido.fechaDistribucion) }}</td>
+                  <td class="px-4 py-3 text-gray-700">{{ pedido.cantidadPiezas }}</td>
+                  <td class="px-4 py-3">
+                    <span class="inline-flex rounded-full px-2 py-1 text-xs font-medium" [class]="statusBadgeClass(pedido.estatus)">
+                      {{ pedido.estatus }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-right">
+                    <div class="inline-flex gap-2">
+                      <app-button type="button" variant="secondary" (click)="openOrderEdit(pedido)">Editar</app-button>
+                      <app-button type="button" variant="danger" (click)="askDeleteOrder(pedido)">Eliminar</app-button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="px-4 py-10 text-center text-gray-400">
+                    No hay pedidos asociados
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </app-card>
+    } @else {
+      <app-card>
+        <p class="text-sm text-gray-500">No se encontró el artículo solicitado.</p>
+      </app-card>
+    }
+  }
+</div>
+
+@if (showConfirmDialog()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <app-confirm-dialog
+      title="Eliminar pedido"
+      [message]="'¿Estás seguro de eliminar el pedido de ' + (OrderToDelete()?.tiendaNombre ?? OrderToDelete()?.tiendaCodigo ?? 'esta tienda') + '?'"
+      (confirm)="confirmDeleteOrder()"
+      (cancel)="showConfirmDialog.set(false)"
+    />
+  </div>
+}
+
+@if (showArticleModal()) {
+  <app-article-modal
+    [article]="selectedArticle()"
+    (save)="saveArticle($event)"
+    (close)="showArticleModal.set(false)"
+  />
+}
+
+@if (showOrderModal()) {
+  <app-order-modal
+    [order]="selectedOrder()"
+    [articuloId]="article()?.id ?? 0"
+    (save)="saveOrder()"
+    (close)="showOrderModal.set(false)"
+  />
+}

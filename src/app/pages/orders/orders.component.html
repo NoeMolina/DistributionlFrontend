@@ -1,0 +1,148 @@
+<app-header />
+
+<div class="p-6 space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-800">Pedidos de distribución</h1>
+  </div>
+
+  <!-- Filters -->
+  <app-card>
+    <h2 class="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-4">Filtros</h2>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="flex flex-col gap-1">
+        <label class="text-xs text-gray-500">SKU</label>
+        <input
+          type="text"
+          [(ngModel)]="filters.sku"
+          placeholder="e.g. SKU-001"
+          class="rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-xs text-gray-500">Familia</label>
+        <input
+          type="text"
+          [(ngModel)]="filters.familia"
+          placeholder="e.g. Ropa"
+          class="rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-xs text-gray-500">Código de tienda</label>
+        <input
+          type="text"
+          [(ngModel)]="filters.tiendaCodigo"
+          placeholder="e.g. TND-001"
+          class="rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-xs text-gray-500">Estatus</label>
+        <select
+          [(ngModel)]="filters.estatus"
+          class="rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">All</option>
+          <option value="PENDIENTE">Pendiente</option>
+          <option value="ENTREGADO">Entregado</option>
+          <option value="CANCELADO">Cancelado</option>
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-xs text-gray-500">Fecha inicio</label>
+        <input
+          type="date"
+          [(ngModel)]="filters.fechaDesde"
+          class="rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-xs text-gray-500">Fecha fin</label>
+        <input
+          type="date"
+          [(ngModel)]="filters.fechaHasta"
+          class="rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+    </div>
+
+    <div class="mt-4 flex gap-3">
+      <app-button type="button" (click)="search()">Search</app-button>
+      <app-button type="button" variant="secondary" (click)="clearFilters()">Clear</app-button>
+    </div>
+  </app-card>
+
+  <!-- Error -->
+  @if (errorMessage()) {
+    <p class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+      {{ errorMessage() }}
+    </p>
+  }
+
+  <!-- Table -->
+  @if (loading()) {
+    <app-loading />
+  } @else {
+    <app-card>
+      <p class="mb-3 text-sm text-gray-500">{{ orders().length }} results</p>
+      <div class="overflow-hidden rounded-xl border border-gray-200">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+            <tr>
+              <th class="px-4 py-3 text-left">SKU</th>
+              <th class="px-4 py-3 text-left">Descripción</th>
+              <th class="px-4 py-3 text-left">Familia</th>
+              <th class="px-4 py-3 text-left">Tienda</th>
+              <th class="px-4 py-3 text-left">Fecha de distribución</th>
+              <th class="px-4 py-3 text-left">Unidades</th>
+              <th class="px-4 py-3 text-left">Estatus</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100 bg-white">
+            @for (order of orders(); track order.pedidoId) {
+              <tr class="hover:bg-gray-50 transition-colors">
+                <td class="px-4 py-3">
+                  <button
+                    type="button"
+                    class="font-mono text-blue-600 hover:underline"
+                    (click)="goToArticle(order.articuloId)"
+                  >
+                    {{ order.sku }}
+                  </button>
+                </td>
+                <td class="px-4 py-3 text-gray-700">{{ order.articuloDescripcion }}</td>
+                <td class="px-4 py-3 text-gray-600">{{ order.familia }}</td>
+                <td class="px-4 py-3 text-gray-700">
+                  <span class="font-mono text-xs text-gray-400">{{ order.tiendaCodigo }}</span>
+                  <span class="ml-1">{{ order.tiendaNombre }}</span>
+                </td>
+                <td class="px-4 py-3 text-gray-700">{{ formatDate(order.fechaDistribucion) }}</td>
+                <td class="px-4 py-3 text-gray-700">{{ order.cantidadPiezas }}</td>
+                <td class="px-4 py-3">
+                  <span
+                    class="inline-flex rounded-full px-2 py-1 text-xs font-medium"
+                    [class]="statusBadgeClass(order.estatus)"
+                  >
+                    {{ order.estatus }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="px-4 py-10 text-center text-gray-400">
+                  No orders found
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </app-card>
+  }
+</div>

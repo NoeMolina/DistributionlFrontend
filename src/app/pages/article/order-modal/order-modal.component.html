@@ -1,0 +1,79 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" (click)="close.emit()">
+  <div class="w-full max-w-lg rounded-xl border border-gray-200 bg-white p-6 shadow-xl" (click)="$event.stopPropagation()">
+
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <p class="text-sm text-gray-500">Pedido</p>
+        <h2 class="text-xl font-bold text-gray-900">{{ title }}</h2>
+      </div>
+      <button type="button" class="text-xl font-bold text-gray-400 hover:text-gray-600" (click)="close.emit()">✕</button>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        {{ errorMessage() }}
+      </p>
+    }
+
+    <form class="mt-6 space-y-4" #orderForm="ngForm" (ngSubmit)="onSubmit()">
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="flex flex-col gap-1">
+          <label class="text-sm font-medium text-gray-700">Tinda ID</label>
+          <input
+            type="number"
+            name="tiendaId"
+            required
+            min="1"
+            [(ngModel)]="form.tiendaId"
+            class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label class="text-sm font-medium text-gray-700">Fecha de distribución</label>
+          <input
+            type="date"
+            name="fechaDistribucion"
+            required
+            [(ngModel)]="form.fechaDistribucion"
+            class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="flex flex-col gap-1">
+          <label class="text-sm font-medium text-gray-700">Unidades</label>
+          <input
+            type="number"
+            name="cantidadPiezas"
+            required
+            min="1"
+            [(ngModel)]="form.cantidadPiezas"
+            class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label class="text-sm font-medium text-gray-700">Estatus</label>
+          <select
+            name="estatus"
+            [(ngModel)]="form.estatus"
+            class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            @for (status of statusOptions; track status.value) {
+              <option [value]="status.value">{{ status.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <app-button type="button" variant="secondary" (click)="close.emit()">Cancel</app-button>
+        <app-button type="submit" [loading]="loading()" [disabled]="orderForm.invalid || loading()">
+          {{ isEdit ? 'Save order' : 'Create order' }}
+        </app-button>
+      </div>
+    </form>
+  </div>
+</div>

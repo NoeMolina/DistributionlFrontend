@@ -1,59 +1,62 @@
-# DistribucionFront
+# Distribución Front — Angular 21
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.13.
+Frontend para el sistema de distribución de artículos y pedidos.
+Construido con Angular 21, Tailwind CSS y comunicación con una API REST en Spring Boot.
 
-## Development server
+## Tecnologías
 
-To start a local development server, run:
+- Angular 21 (standalone components)
+- Tailwind CSS
+- TypeScript
+- pnpm
 
-```bash
-ng serve
-```
+## Requisitos
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Node.js 20 o superior
+- pnpm
+- Backend corriendo en `http://localhost:8080`
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Instalación
 
 ```bash
-ng generate --help
+pnpm install
 ```
 
-## Building
-
-To build the project run:
+## Ejecución
 
 ```bash
-ng build
+pnpm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+La aplicación queda disponible en `http://localhost:4200`.
 
-## Running unit tests
+## Estructura del proyecto
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+src/app/
+├── constants/          # URL base de la API
+├── guards/             # Protección de rutas con JWT
+├── interceptors/       # Agrega Authorization header automáticamente
+├── models/             # Interfaces TypeScript
+├── pages/
+│   ├── login/          # Pantalla de inicio de sesión
+│   ├── articles/       # Listado, detalle y CRUD de artículos
+│   └── orders/         # Búsqueda de pedidos con filtros
+├── services/           # Consumo de la API REST
+└── shared-ui/          # Componentes reutilizables (button, card, input, modal, loading, header)
 
-```bash
-ng test
+## Funcionalidades
+
+- Autenticación con JWT (login, logout, interceptor automático)
+- Rutas protegidas con guard
+- Artículos: listado con búsqueda, crear, editar y eliminar
+- Detalle de artículo con pedidos asociados
+- Pedidos: crear y editar desde el detalle del artículo
+- Búsqueda global de pedidos con filtros por SKU, familia, tienda, estatus y fechas
+
+## Variables de configuración
+
+La URL del backend se configura en `src/app/constants/api.constants.ts`:
+
+```typescript
+export const API_URL = 'http://localhost:8080';
 ```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
